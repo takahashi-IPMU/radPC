@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>RadPC Reference Hub – Montana State University</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --bg-color: #f4f5f7;
+      --bg-accent: #ffffff;
+      --text-color: #1f2933;
+      --muted-text: #6b7785;
+      --accent-color: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --border-color: #d0d7e2;
+      --card-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+      --card-radius: 18px;
+      --section-spacing: 2.6rem;
+      --card-padding: 1.6rem;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                   "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #020617;
+        --bg-accent: #020617;
+        --text-color: #e5e7eb;
+        --muted-text: #94a3b8;
+        --accent-color: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.20);
+        --border-color: #1f2937;
+        --card-shadow: 0 18px 40px rgba(15, 23, 42, 0.75);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--text-color);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(59,130,246,0.18), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(45,212,191,0.16), transparent 55%),
+        var(--bg-color);
+      min-height: 100vh;
+    }
+
+    .page-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.6rem 1.4rem 3.2rem;
+    }
+
+    header {
+      margin-bottom: var(--section-spacing);
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted-text);
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.4rem);
+      margin: 0 0 0.55rem 0;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted-text);
+      max-width: 780px;
+      line-height: 1.7;
+    }
+
+    .section {
+      margin-bottom: var(--section-spacing);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin: 0 0 0.9rem 0.2rem;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted-text);
+    }
+
+    .section-note {
+      font-size: 0.78rem;
+      color: var(--muted-text);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-accent);
+      border-radius: var(--card-radius);
+      padding: var(--card-padding);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 160ms ease-out,
+        box-shadow 160ms ease-out,
+        border-color 160ms ease-out,
+        background-color 160ms ease-out;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: radial-gradient(circle at 0 0, var(--accent-soft), transparent 60%);
+      opacity: 0;
+      transition: opacity 200ms ease-out;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.20);
+      border-color: rgba(96, 165, 250, 0.8);
+      background-color: rgba(15, 23, 42, 0.03);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted-text);
+      margin-bottom: 0.6rem;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--muted-text);
+      margin-bottom: 0.6rem;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--muted-text);
+      margin-bottom: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--accent-color);
+      text-decoration: none;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      transition:
+        background-color 140ms ease-out,
+        transform 140ms ease-out,
+        box-shadow 140ms ease-out;
+      white-space: nowrap;
+    }
+
+    .card-link span.url-text {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-link svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .card-link:hover {
+      background-color: rgba(37, 99, 235, 0.19);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    @media (max-width: 640px) {
+      .page-container {
+        padding: 2rem 1.1rem 2.4rem;
+      }
+      .card {
+        padding: 1.3rem 1.2rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-container">
+    <header>
+      <div class="eyebrow">Reference Hub</div>
+      <h1>RadPC Reference Hub – Montana State University</h1>
+      <p class="subtitle">
+        Montana State University（LaMeres 研究室）による RadPC（Radiation Tolerant Computer）と、
+        FPGA ベース放射線耐性コンピュータに関する博士論文・修士論文・代表的な論文へのリンク集です。
+        RadPC のアーキテクチャ（タイル化 soft-core, 多重化, scrubbing, 部分再構成）や
+        ISS／高高度気球／月面実証（RadPC-Lunar）を辿るための文献ハブとして使うことを想定しています。
+      </p>
+    </header>
+
+         <!-- ======================================================= -->
+    <!-- SECTION: Web Resources                                  -->
+    <!-- ======================================================= -->
+    <section class="section" id="web-resources">
+      <div class="section-header">
+        <div class="section-title">Web Resources</div>
+        <div class="section-note">プロジェクト概要・論文リスト・リポジトリ</div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Project Page
+          </div>
+          <div class="card-title">
+            RadPC – MSU's Moon Computer
+          </div>
+          <div class="card-meta">
+            LaMeres Lab • RadPC-Lunar プロジェクトページ
+          </div>
+          <p class="card-desc">
+            月面着陸ミッション（Blue Ghost Mission 1）に搭載される RadPC の概要ページ。
+            ミッション目的、放射線環境、搭載ドシメータ、教育アウトリーチ向け説明などが掲載されています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/moon.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">montana.edu/blameres/moon.html</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            People / Theses
+          </div>
+          <div class="card-title">
+            LaMeres Lab – Graduate Students &amp; Theses
+          </div>
+          <div class="card-meta">
+            MSU • Electrical &amp; Computer Engineering
+          </div>
+          <p class="card-desc">
+            LaMeres 教授が指導した修士・博士論文の一覧ページ。
+            RadPC 系を含む radiation-tolerant computing 関連の学位論文を網羅的に辿ることができます。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/students.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">montana.edu/blameres/students.html</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Publications
+          </div>
+          <div class="card-title">
+            LaMeres Lab – Publications
+          </div>
+          <div class="card-meta">
+            RadPC / RadPC@Scale / Artemis / RadSat-g, -u など
+          </div>
+          <p class="card-desc">
+            2009 年以降の FPGA ベース radiation-tolerant computing 研究の主要論文リスト。
+            Journal / Conference / Workshop 論文へのリンクがまとまっています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/publications.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">montana.edu/blameres/publications.html</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Repository
+          </div>
+          <div class="card-title">
+            ScholarWorks – Montana State University
+          </div>
+          <div class="card-meta">
+            Theses &amp; Dissertations at MSU
+          </div>
+          <p class="card-desc">
+            MSU の公式リポジトリ。論文タイトルや著者名で検索すると、RadPC 関連を含む
+            多数の学位論文・技術レポートの PDF にアクセスできます。
+          </p>
+          <a class="card-link"
+             href="https://scholarworks.montana.edu/"
+             target="_blank" rel="noopener">
+            <span class="url-text">scholarworks.montana.edu</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+      </div>
+    </section>
+    
+      
+
+    <!-- ======================================================= -->
+    <!-- SECTION: Key RadPC Papers                               -->
+    <!-- ======================================================= -->
+    <section class="section" id="radpc-papers">
+      <div class="section-header">
+        <div class="section-title">RadPC / RadPC@Scale – 代表的論文</div>
+        <div class="section-note">アーキテクチャ・月面ミッション・高高度気球実験</div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Journal Paper
+          </div>
+          <div class="card-title">
+            RadPC: A Novel Single-Event Upset Mitigation Strategy for FPGA-Based Space Computing
+          </div>
+          <div class="card-meta">
+            C. M. Major et al. • Journal of Aerospace Information Systems • 2021
+          </div>
+          <p class="card-desc">
+            RadPC のコアアーキテクチャ（タイル化 soft processor, QMR, DMS, CMM, partial reconfiguration）を包括的に解説した代表論文。
+            RadPC-Lunar ミッションや、月面での SEE 実証についても概要が触れられています。
+          </p>
+          <a class="card-link"
+             href="https://doi.org/10.2514/1.I010859"
+             target="_blank" rel="noopener">
+            <span class="url-text">DOI: 10.2514/1.I010859</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Conference Paper
+          </div>
+          <div class="card-title">
+            Overview of the Upcoming RadPC-Lunar Mission
+          </div>
+          <div class="card-meta">
+            C. Major et al. • IEEE Aerospace Conference • 2021
+          </div>
+          <p class="card-desc">
+            CLPS / Blue Ghost 1 に搭載される RadPC-Lunar ミッションの概要。
+            着陸地点（Mare Crisium）、ランダーとのインタフェース、搭載ドシメータ、月面運用シナリオなどがコンパクトにまとめられています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/publications.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Publications</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Conference Paper
+          </div>
+          <div class="card-title">
+            RadPC@Scale: A Novel Approach to RadPC Single Event Upset Mitigation Strategy
+          </div>
+          <div class="card-meta">
+            J. Williams et al. • IEEE Aerospace Conference • 2022
+          </div>
+          <p class="card-desc">
+            RadPC のメモリ SEU 対策を、高高度気球実験「RadPC@Scale」で検証した論文。
+            高度 70–85 kft における外部 SRAM SEU 率と DMS による修復回数などが報告されており、
+            実環境での有効性を確認できます。
+          </p>
+          <a class="card-link"
+             href="https://wetlands.msuextension.org/blameres/vitae/publications/d_conference_full/conf_full_054_radpc_at_scale_mar22.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">RadPC@Scale – Full PDF</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Conference Paper
+          </div>
+          <div class="card-title">
+            Dynamic Reconfigurable Computing Architecture for Aerospace Applications
+          </div>
+          <div class="card-meta">
+            B. J. LaMeres &amp; C. Gauer • IEEE Aerospace Conference • 2009
+          </div>
+          <p class="card-desc">
+            タイル化 soft processor＋partial reconfiguration の初期構想を示した論文。
+            RadPC の基本思想（空間的回避・spare タイル活用）の原点となるアーキテクチャが説明されています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/publications.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Publications</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            Conference Paper
+          </div>
+          <div class="card-title">
+            Spatial Avoidance of Hardware Faults Using FPGA Partial Reconfiguration of Tile-Based Soft Processors
+          </div>
+          <div class="card-meta">
+            C. Gauer, B. J. LaMeres, D. Racek • IEEE Aerospace Conference • 2010
+          </div>
+          <p class="card-desc">
+            故障したタイル領域を局所的に切り離し、FPGA の別領域にタイルを再生成する “spatial avoidance” 手法を提案した論文。
+            RadPC のタイル再構成アルゴリズムの土台となります。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/publications.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Publications</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+      </div>
+    </section>
+
+ 
+    <!-- ======================================================= -->
+    <!-- SECTION: PhD Theses                                     -->
+    <!-- ======================================================= -->
+    <section class="section" id="phd-theses">
+      <div class="section-header">
+        <div class="section-title">PhD Theses</div>
+        <div class="section-note">RadPC の理論的バックボーンとなる博士論文</div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            PhD Thesis
+          </div>
+          <div class="card-title">
+            Reconfigurable Hardware Accelerators for High Performance Radiation Tolerant Computers
+          </div>
+          <div class="card-meta">
+            Raymond J. Weber • PhD in Engineering • Montana State University • 2014
+          </div>
+          <p class="card-desc">
+            タイル化 soft processor＋spare＋部分再構成を用いた高性能ラドトレコンピュータを体系化した博士論文。
+            RadPC の前身となる many-core アーキテクチャと、FPGA 上のハードウェアアクセラレータの構成が詳細に議論されています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_008_WeberR0814.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Graduate Students</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            PhD Thesis
+          </div>
+          <div class="card-title">
+            Reliability Analysis of Radiation Induced Fault Mitigation Strategies in Field Programmable Gate Arrays
+          </div>
+          <div class="card-meta">
+            Justin A. Hogan • PhD in Engineering • Montana State University • 2014
+          </div>
+          <p class="card-desc">
+            TMR, scrubbing, spare など、FPGA における各種 fault mitigation 戦略の信頼性を Markov モデルと宇宙線環境モデルで解析。
+            RadPC のような冗長構成が、どの程度 SEE 耐性・ミッション寿命を向上させるかを理論的に評価しています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_009_HoganJ0514.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Graduate Students</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+<!--
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            PhD Thesis
+          </div>
+          <div class="card-title">
+            Fault Injection System for FPGA-Based Space Computers
+          </div>
+          <div class="card-meta">
+            Hezekiah A. Austin • PhD • Montana State University • 2023
+          </div>
+          <p class="card-desc">
+            FPGA ベース宇宙用コンピュータ向けの fault injection システムを構築し、SEE 発生時の挙動と回復手続きの有効性を
+            実験的に評価した博士論文。RadPC アーキテクチャの試験・評価手法を理解するのに有用です。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/students.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Graduate Students</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+-->
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            PhD Thesis
+          </div>
+          <div class="card-title">
+            Novel Approach to Fault Tolerance in Space Computers Leveraging the RISC-V Architecture
+          </div>
+          <div class="card-meta">
+            Christopher M. Major • PhD • Montana State University • 2023
+          </div>
+          <p class="card-desc">
+            RadPC のコンセプト（タイル化 soft-core＋QMR＋部分再構成）を RISC-V ベースに拡張した博士論文。
+            代表的な成果は Journal of Aerospace Information Systems の “RadPC” 論文としても公表されています。
+          </p>
+          <a class="card-link"
+             href="https://doi.org/10.2514/1.I010859"
+             target="_blank" rel="noopener">
+            <span class="url-text">DOI: 10.2514/1.I010859</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SECTION: MSEE Theses                                    -->
+    <!-- ======================================================= -->
+    <section class="section" id="msee-theses">
+      <div class="section-header">
+        <div class="section-title">MSEE Theses</div>
+        <div class="section-note">RadPC アーキテクチャと実証ミッションの詳細</div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE Thesis
+          </div>
+          <div class="card-title">
+            Radiation Tolerant Many-Core Computing System for Aerospace Applications
+          </div>
+          <div class="card-meta">
+            Clinton F. Gauer • MSEE • Montana State University • 2010
+          </div>
+          <p class="card-desc">
+            タイル状 soft-core プロセッサと FPGA 部分再構成を用いた many-core ラドトレシステムを提案。
+            故障したタイル領域を空間的に回避する “spatial avoidance” の基本概念が示され、RadPC の原型となっています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_005_GauerC0510.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">MSU ETD – Gauer 2010 PDF</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE Thesis
+          </div>
+          <div class="card-title">
+            A Radiation Tolerant Computer Mission to the International Space Station
+          </div>
+          <div class="card-meta">
+            Connor R. Julien • MSEE • Montana State University • 2017
+          </div>
+          <p class="card-desc">
+            RadPC 系アーキテクチャを用いた「Artemis」ISS 実証ミッションの設計と結果をまとめた修士論文。
+            ボード構成、スタック、運用モード、ISS 軌道での SEE 環境と RadPC の挙動が詳細に記述されています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_014_JulienC0517.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">ScholarWorks – Julien 2017</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE Thesis
+          </div>
+          <div class="card-title">
+            Implementation of a Radiation-Tolerant Computer Based on a LEON3 Architecture
+          </div>
+          <div class="card-meta">
+            David L. D. Turner • MSEE • Montana State University • 2015
+          </div>
+          <p class="card-desc">
+            SPARC/LEON3 soft-core を用いた TMR＋部分再構成コンピュータの実装。
+            RadPC 以前の LEON3 世代の設計で、FPGA soft-core を用いた fault-tolerant OBC の基礎設計に相当します。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_012_TurnerD0815.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Graduate Students</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE Thesis
+          </div>
+          <div class="card-title">
+            Experiment Platform to Facilitate Flight Testing of Fault Tolerant Reconfigurable Computer Systems
+          </div>
+          <div class="card-meta">
+            Samuel A. Harkness • MSEE • Montana State University • 2015
+          </div>
+          <p class="card-desc">
+            高高度気球・ sounding rocket 等を利用した、ラドトレ FPGA コンピュータのフライト試験プラットフォーム構築。
+            RadSat-g / RadSat-u や RadPC@Scale など、後続の飛行実験の基盤となる設計がまとめられています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_011_HarknessS0515.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Graduate Students</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+<!--
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE Thesis
+          </div>
+          <div class="card-title">
+            RadPC@Scale: An Approach to Mitigate Single Event Upsets in the Memory of Space Computers
+          </div>
+          <div class="card-meta">
+            Justin Williams • MSEE • Montana State University • 2022
+          </div>
+          <p class="card-desc">
+            RadPC@Scale 高高度気球実験を通じて、外付けメモリ SEU を DMS（Data Memory Scrubber）＋多数決で抑える手法を評価。
+            RadPC のメモリまわり（scrubber・投票ロジック）の実装と実測結果が詳細に示されています。
+          </p>
+          <a class="card-link"
+             href="https://scholarworks.montana.edu/items/7e9b4092-ea25-406e-bd26-6b4efd161dd6"
+             target="_blank" rel="noopener">
+            <span class="url-text">ScholarWorks – Williams 2022</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+-->
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE Thesis
+          </div>
+          <div class="card-title">
+            Optimization of Error Correcting Codes in FPGA Fabric Onboard Cube Satellites
+          </div>
+          <div class="card-meta">
+            Skylar Tamke • MSEE • Montana State University • 2019
+          </div>
+          <p class="card-desc">
+            CubeSat 上の FPGA ファブリックにおける ECC の導入方法と、性能・リソース・誤り訂正能力のトレードオフを検討。
+            RadPC の ECC / scrubbing 戦略を考える際の背景資料として有用です。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/vitae/students/student_017_TamkeS0519.pdf"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Graduate Students</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">
+            <span class="tag-dot"></span>
+            MSEE / Other
+          </div>
+          <div class="card-title">
+            RadPC 関連センサ・セキュリティ拡張に関する学位論文
+          </div>
+          <div class="card-meta">
+            Buerkle • Gowens • Running Crane ほか
+          </div>
+          <p class="card-desc">
+            RadPC に統合される放射線センサやサイバーセキュリティ拡張（CyberShield / opcode obfuscation）に関する
+            学位論文群。Perkins (2025) などの論文の参考文献に詳細リストが示されています。
+          </p>
+          <a class="card-link"
+             href="https://www.montana.edu/blameres/students.html"
+             target="_blank" rel="noopener">
+            <span class="url-text">LaMeres Lab – Students &amp; Theses</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path fill="currentColor"
+                d="M5 15.5a.75.75 0 0 1 0-1.06L13.44 6H9a.75.75 0 0 1 0-1.5h6.25A.75.75 0 0 1 16 5.25V11.5a.75.75 0 0 1-1.5 0V7.06L6.56 15.5a.75.75 0 0 1-1.06 0Z" />
+            </svg>
+          </a>
+        </article>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
